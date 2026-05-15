@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduFeedback — Student Feedback Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d45;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --cyan: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card: #131c2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* PAGES */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ─── LOGIN PAGE ─── */
+  #loginPage {
+    background: var(--bg);
+    align-items: center; justify-content: center;
+    position: relative;
+  }
+  .login-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79,142,247,0.13) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(124,58,237,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .login-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    width: 900px; max-width: 96vw;
+    background: var(--surface); border-radius: 20px;
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    position: relative; z-index: 1;
+    animation: fadeUp .5s ease both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+  .login-brand {
+    background: linear-gradient(145deg, #0d1829, #111e35);
+    padding: 52px 44px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .login-brand::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(79,142,247,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .brand-icon { font-size: 44px; margin-bottom: 20px; }
+  .brand-name { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .brand-name span { color: var(--accent); }
+  .brand-sub { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 36px; }
+  .role-btn {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; border-radius: 12px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+    cursor: pointer; transition: all .2s; margin-bottom: 10px;
+    color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px;
+  }
+  .role-btn:hover { border-color: var(--accent); background: rgba(79,142,247,0.1); }
+  .role-btn.active { border-color: var(--accent); background: rgba(79,142,247,0.15); }
+  .role-btn .ri { font-size: 20px; }
+  .role-btn-label { font-weight: 600; }
+  .role-btn-desc { font-size: 11px; color: var(--muted); }
+
+  .login-form { padding: 52px 44px; display: flex; flex-direction: column; justify-content: center; }
+  .login-form h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .login-form p { font-size: 13px; color: var(--muted); margin-bottom: 30px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 7px; letter-spacing: .5px; text-transform: uppercase; }
+  .field input {
+    width: 100%; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; padding: 13px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-family: 'Sora', sans-serif; font-weight: 700;
+    font-size: 15px; border: none; cursor: pointer; transition: opacity .2s;
+    margin-top: 6px;
+  }
+  .btn-primary:hover { opacity: .88; }
+  .demo-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+  /* ─── AUTH TOGGLE (Login / Register) ─── */
+  .auth-toggle { display: flex; gap: 0; margin-bottom: 28px; background: var(--surface2); border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
+  .auth-toggle-btn {
+    flex: 1; padding: 9px; border-radius: 7px; border: none; background: transparent;
+    color: var(--muted); font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .auth-toggle-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(79,142,247,0.4); }
+
+  /* ─── REGISTER PAGE ─── */
+  #registerPage {
+    background: var(--bg); align-items: center; justify-content: center; position: relative;
+  }
+  .register-grid {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 0;
+    width: 960px; max-width: 96vw;
+    background: var(--surface); border-radius: 20px;
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    position: relative; z-index: 1;
+    animation: fadeUp .5s ease both;
+  }
+  .register-brand {
+    background: linear-gradient(145deg, #0d1829, #111e35);
+    padding: 48px 40px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .register-brand::before {
+    content: ''; position: absolute; bottom: -60px; left: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .reg-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid rgba(30,45,69,0.6);
+  }
+  .reg-step:last-child { border-bottom: none; }
+  .reg-step-num {
+    width: 28px; height: 28px; border-radius: 50%; background: rgba(79,142,247,0.15);
+    border: 1px solid rgba(79,142,247,0.4); color: var(--accent);
+    font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .reg-step-text { font-size: 13px; color: var(--muted); }
+  .reg-step-text b { color: var(--text); font-weight: 600; display: block; font-size: 13px; margin-bottom: 2px; }
+
+  .register-form { padding: 44px 44px; overflow-y: auto; max-height: 90vh; }
+  .register-form h2 { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
+  .register-form > p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  .role-reg-toggle { display: flex; gap: 10px; margin-bottom: 22px; }
+  .role-reg-btn {
+    flex: 1; padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03); cursor: pointer; transition: all .2s;
+    font-family: 'Sora', sans-serif; color: var(--muted); font-size: 13px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .role-reg-btn span { font-size: 22px; }
+  .role-reg-btn:hover { border-color: var(--accent); }
+  .role-reg-btn.active { border-color: var(--accent); background: rgba(79,142,247,0.12); color: var(--accent); }
+  .role-reg-btn.active-purple { border-color: #a78bfa; background: rgba(124,58,237,0.12); color: #a78bfa; }
+
+  .reg-divider { display: flex; align-items: center; gap: 10px; margin: 6px 0 18px; }
+  .reg-divider hr { flex:1; border: none; border-top: 1px solid var(--border); }
+  .reg-divider span { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+  .field-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .login-link { font-size: 13px; color: var(--muted); text-align: center; margin-top: 16px; }
+  .login-link a { color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; }
+  .login-link a:hover { text-decoration: underline; }
+
+  .password-strength { margin-top: 6px; }
+  .strength-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; margin-bottom: 4px; }
+  .strength-fill { height: 100%; border-radius: 2px; transition: width .3s, background .3s; width: 0; }
+  .strength-label { font-size: 11px; color: var(--muted); }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 28px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar-logo { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .topbar-user { font-size: 13px; color: var(--muted); }
+  .topbar-badge {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.3);
+  }
+  .topbar-badge.admin { background: rgba(124,58,237,0.15); color: #a78bfa; border-color: rgba(124,58,237,0.3); }
+  .btn-logout {
+    padding: 7px 16px; border-radius: 8px; background: transparent;
+    border: 1px solid var(--border); color: var(--muted);
+    font-family: 'Sora', sans-serif; font-size: 12px; cursor: pointer; transition: all .2s;
+  }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: flex; flex: 1; overflow: hidden; }
+  .sidebar {
+    width: 220px; background: var(--surface); border-right: 1px solid var(--border);
+    padding: 20px 12px; flex-shrink: 0; overflow-y: auto;
+  }
+  .sidebar-section { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; padding: 0 10px; margin-bottom: 8px; margin-top: 16px; }
+  .sidebar-section:first-child { margin-top: 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 9px; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    transition: all .15s; margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .nav-item .ni { font-size: 16px; width: 20px; text-align: center; }
+
+  .main-content { flex: 1; overflow-y: auto; padding: 28px; }
+
+  /* ─── CARDS & GENERAL ─── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px;
+  }
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .page-header p { font-size: 13px; color: var(--muted); }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing:.5px; text-transform: uppercase; margin-bottom: 8px; }
+  .stat-val { font-size: 30px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+  .stat-val.blue { color: var(--accent); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.yellow { color: var(--yellow); }
+  .stat-val.purple { color: #a78bfa; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ─── TABLES ─── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(30,45,69,0.5); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.015); }
+
+  /* ─── TAGS ─── */
+  .tag {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .tag-theory { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .tag-lab { background: rgba(16,185,129,0.15); color: var(--green); }
+  .tag-pending { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .tag-done { background: rgba(16,185,129,0.15); color: var(--green); }
+
+  /* ─── STAR RATING ─── */
+  .star-group { display: flex; gap: 4px; }
+  .star { font-size: 22px; cursor: pointer; color: var(--border); transition: color .1s; }
+  .star:hover, .star.on { color: var(--yellow); }
+
+  /* ─── FEEDBACK FORM ─── */
+  .feedback-form { max-width: 700px; }
+  .q-block { margin-bottom: 22px; padding: 18px; background: var(--surface2); border-radius: 12px; border: 1px solid var(--border); }
+  .q-text { font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+  .radio-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .radio-opt {
+    padding: 7px 18px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; cursor: pointer; font-family: 'Sora', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--muted); transition: all .15s;
+  }
+  .radio-opt:hover { border-color: var(--accent); color: var(--text); }
+  .radio-opt.sel { border-color: var(--accent); background: rgba(79,142,247,0.15); color: var(--accent); }
+  .radio-opt.sel-green { border-color: var(--green); background: rgba(16,185,129,0.15); color: var(--green); }
+  textarea {
+    width: 100%; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px;
+    outline: none; resize: vertical; min-height: 90px; transition: border-color .2s;
+  }
+  textarea:focus { border-color: var(--accent); }
+
+  /* ─── SUBJECT CARDS ─── */
+  .subj-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; cursor: pointer;
+    transition: all .2s; position: relative; overflow: hidden;
+  }
+  .subj-card::before {
+    content:''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    border-radius: 14px 0 0 14px;
+  }
+  .subj-card.theory::before { background: var(--accent); }
+  .subj-card.lab::before { background: var(--green); }
+  .subj-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .subj-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .subj-card .teacher { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .subj-status { display: flex; align-items: center; gap: 8px; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px); z-index: 100;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; width: 680px; max-width: 100%; max-height: 90vh;
+    overflow-y: auto; padding: 32px;
+    animation: fadeUp .3s ease both;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .modal-header h2 { font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+  .modal-close:hover { color: var(--red); }
+
+  /* ─── PROGRESS BAR ─── */
+  .prog-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+
+  /* ─── ADMIN FORM ─── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field select {
+    width: 100%; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s; appearance: none;
+  }
+  .field select:focus { border-color: var(--accent); }
+  .btn-sm {
+    padding: 8px 16px; border-radius: 8px;
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: opacity .2s;
+  }
+  .btn-blue { background: var(--accent); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-sm:hover { opacity: .85; }
+
+  /* ─── RATING DISPLAY ─── */
+  .rating-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(30,45,69,0.5); }
+  .rating-row:last-child { border-bottom: none; }
+  .rating-label { flex: 1; font-size: 13px; }
+  .rating-score { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; color: var(--accent); }
+  .rating-bar { flex: 2; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    background: var(--green); color: #fff; padding: 14px 22px;
+    border-radius: 12px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    display: none; animation: fadeUp .3s ease;
+  }
+  .toast.show { display: block; }
+
+  /* ─── REVIEW SECTION ─── */
+  .review-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 12px;
+  }
+  .review-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .review-author { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .review-date { font-size: 11px; color: var(--muted); }
+  .review-text { font-size: 13px; line-height: 1.6; }
+
+  /* divider */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .section-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  @media (max-width: 700px) {
+    .login-grid { grid-template-columns: 1fr; }
+    .login-brand { display: none; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .sidebar { width: 180px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════════ -->
+<div class="page active" id="loginPage">
+  <div class="login-bg"></div>
+  <div class="login-grid">
+    <div class="login-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name">Edu<span>Feedback</span></div>
+      <div class="brand-sub">Student Feedback Management &amp; Analysis System .</div>
+      <div style="margin-top:8px">
+        <div class="role-btn active" id="roleStudentBtn" onclick="selectRole('student')">
+          <span class="ri">👨‍🎓</span>
+          <div>
+            <div class="role-btn-label">Student</div>
+            <div class="role-btn-desc">Submit feedback &amp; reviews</div>
+          </div>
+        </div>
+        <div class="role-btn" id="roleAdminBtn" onclick="selectRole('admin')">
+          <span class="ri">🛡️</span>
+          <div>
+            <div class="role-btn-label">Administrator</div>
+            <div class="role-btn-desc">Manage subjects, view reports</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="login-form">
+      <h2 id="loginTitle">Student Login</h2>
+      <p id="loginDesc">Sign in with your college credentials to continue.</p>
+      <div class="field">
+        <label>Username / Roll No.</label>
+        <input type="text" id="loginUser" placeholder="e.g. 24bcna46" value="24bcna46">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" value="pass123">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+      <div class="demo-hint">Demo: Student → 24bcna46 / pass123 &nbsp;|&nbsp; Admin → admin / admin123</div>
+      <div class="login-link" style="margin-top:18px">Don't have an account? <a onclick="showPage('registerPage')">Register here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     REGISTER PAGE
+══════════════════════════════════════ -->
+<div class="page" id="registerPage" style="align-items:center;justify-content:center;position:relative;">
+  <div class="login-bg"></div>
+  <div class="register-grid">
+    <div class="register-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name" style="font-size:22px">Edu<span>Feedback</span></div>
+      <div class="brand-sub" style="margin-bottom:28px">Create your account to get started with the feedback system.</div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px">What you get</div>
+      <div class="reg-step"><div class="reg-step-num">1</div><div class="reg-step-text"><b>Submit Feedback</b>Rate your subjects and teachers each semester</div></div>
+      <div class="reg-step"><div class="reg-step-num">2</div><div class="reg-step-text"><b>Write Reviews</b>Share detailed reviews for courses and faculty</div></div>
+      <div class="reg-step"><div class="reg-step-num">3</div><div class="reg-step-text"><b>Track History</b>View all your past feedback submissions</div></div>
+      <div class="reg-step"><div class="reg-step-num">4</div><div class="reg-step-text"><b>Admin Tools</b>Manage subjects, teachers &amp; analytics (Admin only)</div></div>
+    </div>
+    <div class="register-form">
+      <h2>Create Account</h2>
+      <p>Fill in your details below. All fields are required.</p>
+      <div class="role-reg-toggle">
+        <button class="role-reg-btn active" id="regRoleStudentBtn" onclick="selectRegRole('student')"><span>👨‍🎓</span>Student</button>
+        <button class="role-reg-btn" id="regRoleAdminBtn" onclick="selectRegRole('admin')"><span>🛡️</span>Administrator</button>
+      </div>
+      <div class="reg-divider"><hr><span>Personal Information</span><hr></div>
+      <div class="field-inline">
+        <div class="field"><label>First Name</label><input type="text" id="regFirstName" placeholder="e.g. Sanjay"></div>
+        <div class="field"><label>Last Name</label><input type="text" id="regLastName" placeholder="e.g. Jhons"></div>
+      </div>
+      <div class="field"><label>Email Address</label><input type="email" id="regEmail" placeholder="name@college.edu.in"></div>
+      <div class="field"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="98765 43210"></div>
+      <!-- Student fields -->
+      <div id="regStudentFields">
+        <div class="reg-divider"><hr><span>Academic Details</span><hr></div>
+        <div class="field-inline">
+          <div class="field"><label>Roll Number</label><input type="text" id="regRoll" placeholder="e.g. 24bcna46"></div>
+          <div class="field"><label>Course</label>
+            <select id="regCourse" style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;appearance:none">
+              <option value="">— Select Course —</option>
+              <option>BCA</option><option>BCA Analytics</option><option>BSc CS</option><option>BSc IT</option><option>MCA</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-inline">
+          <div class="field"><label>Section</label>
+            <select id="regSection" style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;appearance:none">
+              <option value="">— Section —</option>
+              <option>A</option><option>B</option><option>C</option>
+            </select>
+          </div>
+          <div class="field"><label>Semester</label>
+            <select id="regSemester" style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;appearance:none">
+              <option value="">— Semester —</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <!-- Admin fields -->
+      <div id="regAdminFields" style="display:none">
+        <div class="reg-divider"><hr><span>Admin Details</span><hr></div>
+        <div class="field"><label>Department</label><input type="text" id="regDept" placeholder="e.g. Computer Science"></div>
+        <div class="field-inline">
+          <div class="field"><label>Staff ID</label><input type="text" id="regStaffId" placeholder="e.g. ADM001"></div>
+          <div class="field"><label>Designation</label>
+            <select id="regDesignation" style="width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;appearance:none">
+              <option value="">— Select —</option>
+              <option>HOD</option><option>Principal</option><option>Dean</option><option>Coordinator</option><option>Staff</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <!-- Credentials -->
+      <div class="reg-divider"><hr><span>Account Credentials</span><hr></div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="regUsername" placeholder="Choose a unique username" oninput="checkUsernameAvailability()">
+      </div>
+      <div id="usernameStatus" style="font-size:11px;margin-top:-12px;margin-bottom:14px"></div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="Min. 8 characters" oninput="checkPasswordStrength()">
+        <div class="password-strength">
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-label" id="strengthLabel">Enter a password</div>
+        </div>
+      </div>
+      <div class="field"><label>Confirm Password</label><input type="password" id="regConfirmPass" placeholder="Re-enter your password"></div>
+      <button class="btn-primary" onclick="doRegister()" style="margin-top:4px">Create Account →</button>
+      <div class="login-link">Already have an account? <a onclick="showPage('loginPage')">Sign in here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     STUDENT MODULE
+══════════════════════════════════════ -->
+<div class="page" id="studentPage">
+  <div class="topbar">
+    <div class="topbar-logo">Edu<span>Feedback</span></div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="stuTopbarName">👋 Student</span>
+      <span class="topbar-badge" id="stuTopbarBadge">Student</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-section">Main</div>
+      <div class="nav-item active" onclick="showStudentTab('dashboard')"><span class="ni">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="showStudentTab('subjects')"><span class="ni">📚</span>My Subjects</div>
+      <div class="nav-item" onclick="showStudentTab('reviews')"><span class="ni">⭐</span>My Reviews</div>
+      <div class="sidebar-section">Feedback</div>
+      <div class="nav-item" onclick="showStudentTab('history')"><span class="ni">📋</span>Feedback History</div>
+    </div>
+    <div class="main-content">
+      <!-- STUDENT DASHBOARD -->
+      <div id="stu-dashboard">
+        <div class="page-header">
+          <h1 id="stuWelcomeTitle">Welcome back 👋</h1>
+          <p id="stuWelcomeSub">Kristu Jayanti College</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Subjects</div><div class="stat-val blue">8</div></div>
+          <div class="stat-card"><div class="stat-label">Feedback Done</div><div class="stat-val green">5</div></div>
+          <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val yellow">3</div></div>
+          <div class="stat-card"><div class="stat-label">Reviews Written</div><div class="stat-val purple">2</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="section-title">📌 Pending Feedback</div>
+            <div id="pendingList"></div>
+          </div>
+          <div class="card">
+            <div class="section-title">✅ Recently Completed</div>
+            <div id="doneList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENT SUBJECTS -->
+      <div id="stu-subjects" style="display:none">
+        <div class="page-header">
+          <h1>My Subjects</h1>
+          <p>Click on a subject to submit your feedback.</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:20px">
+          <button class="btn-sm btn-blue" onclick="filterSubjects('all')">All</button>
+          <button class="btn-sm" style="background:rgba(79,142,247,0.1);color:var(--accent);border:1px solid rgba(79,142,247,0.3)" onclick="filterSubjects('theory')">Theory</button>
+          <button class="btn-sm" style="background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.3)" onclick="filterSubjects('lab')">Lab</button>
+        </div>
+        <div class="grid3" id="subjectGrid"></div>
+      </div>
+
+      <!-- STUDENT REVIEWS -->
+      <div id="stu-reviews" style="display:none">
+        <div class="page-header">
+          <h1>Write a Review</h1>
+          <p>Share your overall experience about a faculty or course.</p>
+        </div>
+        <div class="card" style="max-width:660px">
+          <div class="field">
+            <label>Select Subject / Faculty</label>
+            <select id="reviewSubjectSel">
+              <option value="">— Choose a subject —</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Overall Rating</label>
+            <div class="star-group" id="reviewStars">
+              <span class="star" data-v="1" onclick="setReviewStar(1)">★</span>
+              <span class="star" data-v="2" onclick="setReviewStar(2)">★</span>
+              <span class="star" data-v="3" onclick="setReviewStar(3)">★</span>
+              <span class="star" data-v="4" onclick="setReviewStar(4)">★</span>
+              <span class="star" data-v="5" onclick="setReviewStar(5)">★</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Your Review</label>
+            <textarea id="reviewText" placeholder="Describe your experience — teaching quality, engagement, lab setup, etc."></textarea>
+          </div>
+          <button class="btn-sm btn-green" onclick="submitReview()">Submit Review</button>
+        </div>
+        <div style="margin-top:28px;max-width:660px">
+          <div class="section-title">📝 My Previous Reviews</div>
+          <div id="myReviewsList"></div>
+        </div>
+      </div>
+
+      <!-- FEEDBACK HISTORY -->
+      <div id="stu-history" style="display:none">
+        <div class="page-header">
+          <h1>Feedback History</h1>
+          <p>All your submitted feedback responses.</p>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th><th>Type</th><th>Teacher</th><th>Score</th><th>Date</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADMIN MODULE
+══════════════════════════════════════ -->
+<div class="page" id="adminPage">
+  <div class="topbar">
+    <div class="topbar-logo">Edu<span>Feedback</span></div>
+    <div class="topbar-right">
+      <span class="topbar-user">🛡️ Administrator</span>
+      <span class="topbar-badge admin">Admin Panel</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-section">Dashboard</div>
+      <div class="nav-item active" onclick="showAdminTab('dashboard')"><span class="ni">📊</span>Overview</div>
+      <div class="sidebar-section">Management</div>
+      <div class="nav-item" onclick="showAdminTab('subjects')"><span class="ni">📚</span>Subjects</div>
+      <div class="nav-item" onclick="showAdminTab('teachers')"><span class="ni">👩‍🏫</span>Teachers</div>
+      <div class="nav-item" onclick="showAdminTab('students')"><span class="ni">👨‍🎓</span>Students</div>
+      <div class="sidebar-section">Analytics</div>
+      <div class="nav-item" onclick="showAdminTab('feedback')"><span class="ni">📋</span>All Feedback</div>
+      <div class="nav-item" onclick="showAdminTab('reviews')"><span class="ni">⭐</span>Reviews</div>
+    </div>
+    <div class="main-content">
+      <!-- ADMIN DASHBOARD -->
+      <div id="adm-dashboard">
+        <div class="page-header">
+          <h1>Admin Overview</h1>
+          <p>Real-time insights into feedback and faculty performance.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-val blue">124</div></div>
+          <div class="stat-card"><div class="stat-label">Feedback Received</div><div class="stat-val green" id="admFeedbackCount">0</div></div>
+          <div class="stat-card"><div class="stat-label">Subjects</div><div class="stat-val yellow" id="admSubjectCount">0</div></div>
+          <div class="stat-card"><div class="stat-label">Reviews</div><div class="stat-val purple" id="admReviewCount">0</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="section-title">🏆 Faculty Performance</div>
+            <div id="facultyPerfList"></div>
+          </div>
+          <div class="card">
+            <div class="section-title">📊 Subject Avg Scores</div>
+            <div id="subjectScoreList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN SUBJECTS -->
+      <div id="adm-subjects" style="display:none">
+        <div class="page-header">
+          <h1>Manage Subjects</h1>
+          <p>Add, edit or remove subjects and assign teachers.</p>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title">➕ Add New Subject</div>
+          <div class="form-row">
+            <div class="field">
+              <label>Subject Name</label>
+              <input type="text" id="newSubjName" placeholder="e.g. Data Structures">
+            </div>
+            <div class="field">
+              <label>Subject Code</label>
+              <input type="text" id="newSubjCode" placeholder="e.g. CS201">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Assigned Teacher</label>
+              <select id="newSubjTeacher">
+                <option value="">— Select Teacher —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Subject Type</label>
+              <select id="newSubjType">
+                <option value="theory">Theory</option>
+                <option value="lab">Lab</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Semester</label>
+              <select id="newSubjSem">
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4" selected>Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button class="btn-sm btn-green" style="width:100%;padding:12px" onclick="addSubject()">Add Subject</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">📚 All Subjects</div>
+          <table>
+            <thead><tr><th>Code</th><th>Subject</th><th>Teacher</th><th>Type</th><th>Sem</th><th>Actions</th></tr></thead>
+            <tbody id="subjectsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TEACHERS -->
+      <div id="adm-teachers" style="display:none">
+        <div class="page-header">
+          <h1>Manage Teachers</h1>
+          <p>Add faculty members to the system.</p>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title">➕ Add New Teacher</div>
+          <div class="form-row">
+            <div class="field"><label>Full Name</label><input type="text" id="newTeacherName" placeholder="Dr. John Smith"></div>
+            <div class="field"><label>Department</label><input type="text" id="newTeacherDept" placeholder="Computer Science"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Email</label><input type="email" id="newTeacherEmail" placeholder="john@kjc.edu.in"></div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button class="btn-sm btn-blue" style="width:100%;padding:12px" onclick="addTeacher()">Add Teacher</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">👩‍🏫 Faculty List</div>
+          <table>
+            <thead><tr><th>Name</th><th>Department</th><th>Email</th><th>Subjects</th><th>Avg Score</th></tr></thead>
+            <tbody id="teachersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN STUDENTS -->
+      <div id="adm-students" style="display:none">
+        <div class="page-header">
+          <h1>Student List</h1>
+          <p>All enrolled students and their feedback status.</p>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Roll No.</th><th>Name</th><th>Section</th><th>Feedback Given</th><th>Pending</th><th>Reviews</th></tr></thead>
+            <tbody id="studentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN ALL FEEDBACK -->
+      <div id="adm-feedback" style="display:none">
+        <div class="page-header">
+          <h1>All Feedback Responses</h1>
+          <p>Consolidated feedback submitted by students.</p>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Student</th><th>Subject</th><th>Type</th><th>Teacher</th><th>Score</th><th>Date</th></tr></thead>
+            <tbody id="allFeedbackTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN REVIEWS -->
+      <div id="adm-reviews" style="display:none">
+        <div class="page-header">
+          <h1>Student Reviews</h1>
+          <p>All reviews written by students for faculty and courses.</p>
+        </div>
+        <div id="adminReviewsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     FEEDBACK MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">Feedback Form</h2>
+        <p id="modalSubTitle" style="font-size:13px;color:var(--muted);margin-top:4px"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════ DATA ══════════════════════
+let currentRole = 'student';
+let reviewStarVal = 0;
+let currentFeedbackSubj = null;
+
+const teachers = [
+  { id: 1, name: 'Dr. Priya Sharma',  dept: 'Computer Science', email: 'priya@kjc.edu.in' },
+  { id: 2, name: 'Prof. Arjun Nair',  dept: 'Mathematics',       email: 'arjun@kjc.edu.in' },
+  { id: 3, name: 'Dr. Meena Krishnan',dept: 'BCA',               email: 'meena@kjc.edu.in' },
+  { id: 4, name: 'Mr. Rahul Das',     dept: 'Computer Science', email: 'rahul@kjc.edu.in' },
+  { id: 5, name: 'Dr. Sunita Rao',    dept: 'Analytics',         email: 'sunita@kjc.edu.in' },
+];
+
+const subjects = [
+  { id: 1, code:'BCA401', name:'Data Structures',          teacher:1, type:'theory', sem:4 },
+  { id: 2, code:'BCA402', name:'Database Management',      teacher:2, type:'theory', sem:4 },
+  { id: 3, code:'BCA403', name:'Web Technologies',         teacher:3, type:'theory', sem:4 },
+  { id: 4, code:'BCA404', name:'Data Structures Lab',      teacher:1, type:'lab',    sem:4 },
+  { id: 5, code:'BCA405', name:'DBMS Lab',                 teacher:4, type:'lab',    sem:4 },
+  { id: 6, code:'BCA406', name:'Python Programming',       teacher:5, type:'theory', sem:4 },
+  { id: 7, code:'BCA407', name:'Machine Learning Intro',   teacher:5, type:'theory', sem:4 },
+  { id: 8, code:'BCA408', name:'Python Lab',               teacher:4, type:'lab',    sem:4 },
+];
+
+const theoryQs = [
+  { id:'q1', text:'The teacher explains concepts clearly and effectively.' },
+  { id:'q2', text:'Course content is well-structured and relevant.' },
+  { id:'q3', text:'The teacher is punctual and regular in attending classes.' },
+  { id:'q4', text:'The teacher encourages questions and class participation.' },
+  { id:'q5', text:'Assignment and test feedback was helpful.' },
+];
+const labQs = [
+  { id:'q1', text:'Lab experiments are well-organized and documented.' },
+  { id:'q2', text:'The lab instructor guides students patiently during practicals.' },
+  { id:'q3', text:'Lab infrastructure (computers/equipment) is adequate.' },
+  { id:'q4', text:'Lab sessions are conducted on time.' },
+  { id:'q5', text:'Safety and hygiene standards are maintained in the lab.' },
+];
+
+const opts = ['Excellent','Good','Average','Poor'];
+const optVals = { 'Excellent':4, 'Good':3, 'Average':2, 'Poor':1 };
+
+let feedbackData = [
+  { studentId:'24bcna46', subjId:1, answers:{'q1':'Excellent','q2':'Good','q3':'Excellent','q4':'Good','q5':'Good'}, score:3.6, date:'2025-07-10' },
+  { studentId:'24bcna46', subjId:2, answers:{'q1':'Good','q2':'Good','q3':'Average','q4':'Good','q5':'Excellent'}, score:3.2, date:'2025-07-12' },
+  { studentId:'24bcna46', subjId:4, answers:{'q1':'Excellent','q2':'Excellent','q3':'Good','q4':'Good','q5':'Average'}, score:3.4, date:'2025-07-11' },
+  { studentId:'24bcna46', subjId:5, answers:{'q1':'Good','q2':'Average','q3':'Good','q4':'Excellent','q5':'Good'}, score:3.2, date:'2025-07-14' },
+  { studentId:'24bcna46', subjId:6, answers:{'q1':'Excellent','q2':'Excellent','q3':'Excellent','q4':'Good','q5':'Good'}, score:3.8, date:'2025-07-15' },
+  { studentId:'STU02', subjId:1, answers:{'q1':'Good','q2':'Excellent','q3':'Good','q4':'Excellent','q5':'Good'}, score:3.8, date:'2025-07-10' },
+  { studentId:'STU02', subjId:3, answers:{'q1':'Average','q2':'Good','q3':'Good','q4':'Average','q5':'Good'}, score:2.8, date:'2025-07-12' },
+];
+
+let reviews = [
+  { studentId:'24bcna46', subjId:1, stars:5, text:'Dr. Priya Sharma is an outstanding professor! Her way of simplifying complex algorithms is commendable. Highly interactive sessions.', date:'2025-07-11' },
+  { studentId:'24bcna46', subjId:6, stars:4, text:'Very well-structured Python course. The practical examples make learning enjoyable and relatable to real-world problems.', date:'2025-07-16' },
+];
+
+// ══════════════════════ AUTH ══════════════════════
+const registeredUsers = [
+  { role:'student', username:'24bcna46', password:'pass123', firstName:'Sanjay', lastName:'Jhons', email:'sanjay@kjc.edu.in', phone:'9876543210', roll:'24bcna46', course:'BCA Analytics', section:'A', semester:'4' },
+  { role:'admin',   username:'admin',    password:'admin123', firstName:'Admin', lastName:'KJC', email:'admin@kjc.edu.in', phone:'9000000000', dept:'Computer Science', staffId:'ADM001', designation:'HOD' },
+];
+let loggedInUser = null;
+let currentRegRole = 'student';
+
+function selectRole(r) {
+  currentRole = r;
+  document.getElementById('roleStudentBtn').classList.toggle('active', r==='student');
+  document.getElementById('roleAdminBtn').classList.toggle('active', r==='admin');
+  document.getElementById('loginTitle').textContent = r==='student' ? 'Student Login' : 'Admin Login';
+  document.getElementById('loginDesc').textContent = r==='student' ? 'Sign in with your college credentials.' : 'Sign in with administrator credentials.';
+  document.getElementById('loginUser').value = r==='student' ? '24bcna46' : 'admin';
+  document.getElementById('loginPass').value = r==='student' ? 'pass123' : 'admin123';
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (!u || !p) { showToast('⚠️ Please enter username and password.','red'); return; }
+  const user = registeredUsers.find(x => x.username === u && x.password === p && x.role === currentRole);
+  if (user) {
+    loggedInUser = user;
+    if (user.role === 'student') {
+      document.getElementById('stuTopbarName').textContent = '👋 ' + user.firstName + ' ' + user.lastName + ' (' + user.username + ')';
+      document.getElementById('stuTopbarBadge').textContent = 'Student · ' + user.course + ' ' + user.section;
+      showPage('studentPage'); initStudent();
+    } else {
+      showPage('adminPage'); initAdmin();
+    }
+  } else {
+    showToast('❌ Invalid credentials. Check username or password.','red');
+  }
+}
+
+function logout() { loggedInUser = null; showPage('loginPage'); }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display=''; });
+  const pg = document.getElementById(id);
+  pg.classList.add('active');
+  if (id === 'registerPage') pg.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;position:relative;';
+}
+
+// ─── REGISTER ───
+function selectRegRole(r) {
+  currentRegRole = r;
+  document.getElementById('regRoleStudentBtn').className = 'role-reg-btn' + (r==='student' ? ' active' : '');
+  document.getElementById('regRoleAdminBtn').className   = 'role-reg-btn' + (r==='admin'   ? ' active-purple' : '');
+  document.getElementById('regStudentFields').style.display = r==='student' ? '' : 'none';
+  document.getElementById('regAdminFields').style.display   = r==='admin'   ? '' : 'none';
+}
+
+function checkUsernameAvailability() {
+  const u = document.getElementById('regUsername').value.trim();
+  const el = document.getElementById('usernameStatus');
+  if (!u) { el.textContent=''; return; }
+  const taken = registeredUsers.some(x=>x.username===u);
+  el.innerHTML = taken
+    ? '<span style="color:var(--red)">✗ Username already taken</span>'
+    : '<span style="color:var(--green)">✓ Username available</span>';
+}
+
+function checkPasswordStrength() {
+  const p = document.getElementById('regPassword').value;
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  let score = 0;
+  if (p.length >= 8) score++;
+  if (/[A-Z]/.test(p)) score++;
+  if (/[0-9]/.test(p)) score++;
+  if (/[^A-Za-z0-9]/.test(p)) score++;
+  const levels = [
+    { w:'0%', bg:'transparent', text:'Enter a password' },
+    { w:'25%', bg:'var(--red)', text:'Weak' },
+    { w:'50%', bg:'var(--yellow)', text:'Fair' },
+    { w:'75%', bg:'var(--accent)', text:'Good' },
+    { w:'100%', bg:'var(--green)', text:'Strong 💪' },
+  ];
+  const lvl = p.length===0 ? levels[0] : levels[Math.min(score,4)];
+  fill.style.width = lvl.w; fill.style.background = lvl.bg; label.textContent = lvl.text;
+}
+
+function doRegister() {
+  const firstName = document.getElementById('regFirstName').value.trim();
+  const lastName  = document.getElementById('regLastName').value.trim();
+  const email     = document.getElementById('regEmail').value.trim();
+  const phone     = document.getElementById('regPhone').value.trim();
+  const username  = document.getElementById('regUsername').value.trim();
+  const password  = document.getElementById('regPassword').value;
+  const confirm   = document.getElementById('regConfirmPass').value;
+
+  if (!firstName||!lastName||!email||!phone||!username||!password||!confirm) {
+    showToast('⚠️ Please fill in all required fields.','red'); return;
+  }
+  if (registeredUsers.some(x=>x.username===username)) {
+    showToast('⚠️ Username is already taken.','red'); return;
+  }
+  if (password.length < 8) {
+    showToast('⚠️ Password must be at least 8 characters.','red'); return;
+  }
+  if (password !== confirm) {
+    showToast('⚠️ Passwords do not match.','red'); return;
+  }
+
+  const newUser = { role: currentRegRole, username, password, firstName, lastName, email, phone };
+
+  if (currentRegRole === 'student') {
+    const roll     = document.getElementById('regRoll').value.trim();
+    const course   = document.getElementById('regCourse').value;
+    const section  = document.getElementById('regSection').value;
+    const semester = document.getElementById('regSemester').value;
+    if (!roll||!course||!section||!semester) {
+      showToast('⚠️ Please fill in all academic details.','red'); return;
+    }
+    Object.assign(newUser, { roll, course, section, semester });
+  } else {
+    const dept        = document.getElementById('regDept').value.trim();
+    const staffId     = document.getElementById('regStaffId').value.trim();
+    const designation = document.getElementById('regDesignation').value;
+    if (!dept||!staffId||!designation) {
+      showToast('⚠️ Please fill in all admin details.','red'); return;
+    }
+    Object.assign(newUser, { dept, staffId, designation });
+  }
+
+  registeredUsers.push(newUser);
+  ['regFirstName','regLastName','regEmail','regPhone','regUsername','regPassword','regConfirmPass','regRoll','regDept','regStaffId'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('strengthFill').style.width='0';
+  document.getElementById('strengthLabel').textContent='Enter a password';
+  document.getElementById('usernameStatus').textContent='';
+
+  showToast('🎉 Account created! Redirecting to login...');
+  setTimeout(()=>{
+    selectRole(currentRegRole);
+    document.getElementById('loginUser').value = username;
+    document.getElementById('loginPass').value = '';
+    showPage('loginPage');
+  }, 1400);
+}
+
+// ══════════════════════ STUDENT ══════════════════════
+function initStudent() {
+  if (loggedInUser) {
+    document.getElementById('stuWelcomeTitle').textContent = 'Welcome back, ' + loggedInUser.firstName + ' 👋';
+    document.getElementById('stuWelcomeSub').textContent = (loggedInUser.course||'') + ' ' + (loggedInUser.section||'') + ' · Semester ' + (loggedInUser.semester||'') + ' · Kristu Jayanti College';
+  }
+  renderPendingDone();
+  renderSubjectGrid(subjects);
+  renderReviewSubjectSelect();
+  renderMyReviews();
+  renderHistory();
+}
+
+function showStudentTab(tab) {
+  ['dashboard','subjects','reviews','history'].forEach(t=>{
+    document.getElementById('stu-'+t).style.display = t===tab ? '' : 'none';
+  });
+  document.querySelectorAll('#studentPage .nav-item').forEach(n=>{
+    n.classList.toggle('active', n.textContent.trim().toLowerCase().includes(tab));
+  });
+}
+
+function getStudentFeedbackIds() { const uid = loggedInUser ? loggedInUser.username : '24bcna46'; return feedbackData.filter(f=>f.studentId===uid).map(f=>f.subjId); }
+
+function renderPendingDone() {
+  const done = getStudentFeedbackIds();
+  const pending = subjects.filter(s=>!done.includes(s.id));
+  const doneSubjs = subjects.filter(s=>done.includes(s.id));
+
+  document.getElementById('pendingList').innerHTML = pending.map(s=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <span class="tag tag-${s.type}">${s.type}</span>
+      <span style="flex:1;font-size:13px">${s.name}</span>
+      <button class="btn-sm btn-blue" onclick="openFeedback(${s.id})">Give Feedback</button>
+    </div>`).join('') || '<p style="color:var(--muted);font-size:13px;padding:10px 0">All feedback submitted! 🎉</p>';
+
+  document.getElementById('doneList').innerHTML = doneSubjs.map(s=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <span class="tag tag-${s.type}">${s.type}</span>
+      <span style="flex:1;font-size:13px">${s.name}</span>
+      <span style="color:var(--green);font-size:12px">✓ Done</span>
+    </div>`).join('');
+}
+
+function filterSubjects(type) {
+  const list = type==='all' ? subjects : subjects.filter(s=>s.type===type);
+  renderSubjectGrid(list);
+}
+
+function renderSubjectGrid(list) {
+  const done = getStudentFeedbackIds();
+  document.getElementById('subjectGrid').innerHTML = list.map(s=>{
+    const isDone = done.includes(s.id);
+    const t = teachers.find(t=>t.id===s.teacher);
+    return `<div class="subj-card ${s.type}" onclick="${isDone?'':'openFeedback('+s.id+')'}">
+      <span class="tag tag-${s.type}">${s.type === 'theory' ? '📖 Theory' : '🔬 Lab'}</span>
+      <h3 style="margin-top:10px">${s.name}</h3>
+      <div class="teacher">👤 ${t ? t.name : '—'} · ${s.code}</div>
+      <div class="subj-status">
+        ${isDone
+          ? `<span class="tag tag-done">✓ Submitted</span>`
+          : `<span class="tag tag-pending">⏳ Pending</span><button class="btn-sm btn-blue" style="margin-left:auto" onclick="event.stopPropagation();openFeedback(${s.id})">Give Feedback</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openFeedback(subjId) {
+  const subj = subjects.find(s=>s.id===subjId);
+  const teacher = teachers.find(t=>t.id===subj.teacher);
+  currentFeedbackSubj = subj;
+  const qs = subj.type==='theory' ? theoryQs : labQs;
+
+  document.getElementById('modalTitle').textContent = `${subj.type==='theory'?'📖':'🔬'} ${subj.name}`;
+  document.getElementById('modalSubTitle').textContent = `${subj.code} · ${teacher.name} · ${subj.type==='theory'?'Theory':'Lab'} Subject`;
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="feedback-form">
+      ${qs.map((q,i)=>`
+        <div class="q-block">
+          <div class="q-text">Q${i+1}. ${q.text}</div>
+          <div class="radio-row">
+            ${opts.map(o=>`<button class="radio-opt" data-q="${q.id}" data-v="${o}" onclick="selectOpt(this)">${o}</button>`).join('')}
+          </div>
+        </div>`).join('')}
+      <div class="q-block">
+        <div class="q-text">Any additional comments or suggestions?</div>
+        <textarea id="modalComment" placeholder="Optional — your feedback helps improve quality…"></textarea>
+      </div>
+      <button class="btn-sm btn-green" style="width:100%;padding:13px;font-size:14px" onclick="submitFeedback()">Submit Feedback →</button>
+    </div>`;
+
+  document.getElementById('feedbackModal').classList.add('open');
+}
+
+function selectOpt(el) {
+  const q = el.dataset.q;
+  document.querySelectorAll(`[data-q="${q}"]`).forEach(b=>b.classList.remove('sel','sel-green'));
+  el.classList.add(currentFeedbackSubj && currentFeedbackSubj.type==='lab' ? 'sel-green' : 'sel');
+}
+
+function submitFeedback() {
+  const qs = currentFeedbackSubj.type==='theory' ? theoryQs : labQs;
+  const answers = {};
+  let allAnswered = true;
+  qs.forEach(q=>{
+    const sel = document.querySelector(`[data-q="${q.id}"].sel, [data-q="${q.id}"].sel-green`);
+    if (!sel) { allAnswered = false; return; }
+    answers[q.id] = sel.dataset.v;
+  });
+  if (!allAnswered) { showToast('⚠️ Please answer all questions.', 'red'); return; }
+
+  const vals = Object.values(answers).map(v=>optVals[v]);
+  const score = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+  const uid = loggedInUser ? loggedInUser.username : 'guest';
+  feedbackData.push({ studentId:uid, subjId: currentFeedbackSubj.id, answers, score: parseFloat(score), date: new Date().toISOString().split('T')[0] });
+
+  closeModal();
+  showToast('✅ Feedback submitted successfully!');
+  renderPendingDone();
+  renderSubjectGrid(subjects);
+  renderHistory();
+}
+
+function closeModal() { document.getElementById('feedbackModal').classList.remove('open'); }
+
+function renderReviewSubjectSelect() {
+  const sel = document.getElementById('reviewSubjectSel');
+  sel.innerHTML = '<option value="">— Choose a subject —</option>' +
+    subjects.map(s=>`<option value="${s.id}">${s.name} (${s.type})</option>`).join('');
+}
+
+let reviewStarRating = 0;
+function setReviewStar(v) {
+  reviewStarRating = v;
+  document.querySelectorAll('#reviewStars .star').forEach((s,i)=>s.classList.toggle('on', i<v));
+}
+
+function submitReview() {
+  const subjId = parseInt(document.getElementById('reviewSubjectSel').value);
+  const text = document.getElementById('reviewText').value.trim();
+  if (!subjId) { showToast('⚠️ Please select a subject.', 'red'); return; }
+  if (!reviewStarRating) { showToast('⚠️ Please give a star rating.', 'red'); return; }
+  if (!text) { showToast('⚠️ Please write your review.', 'red'); return; }
+  const ruid = loggedInUser ? loggedInUser.username : 'guest';
+  reviews.push({ studentId:ruid, subjId, stars: reviewStarRating, text, date: new Date().toISOString().split('T')[0] });
+  document.getElementById('reviewText').value = '';
+  document.getElementById('reviewSubjectSel').value = '';
+  setReviewStar(0);
+  renderMyReviews();
+  showToast('✅ Review submitted!');
+}
+
+function renderMyReviews() {
+  const myId = loggedInUser ? loggedInUser.username : '24bcna46';
+  const mine = reviews.filter(r=>r.studentId===myId);
+  document.getElementById('myReviewsList').innerHTML = mine.length === 0
+    ? '<p style="color:var(--muted);font-size:13px">No reviews yet.</p>'
+    : mine.map(r=>{
+        const subj = subjects.find(s=>s.id===r.subjId);
+        return `<div class="review-card">
+          <div class="review-card-header">
+            <span class="review-author">${subj ? subj.name : 'Unknown'} <span class="tag tag-${subj?.type}">${subj?.type}</span></span>
+            <span class="review-date">${r.date} · ${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>
+          </div>
+          <div class="review-text">${r.text}</div>
+        </div>`;
+      }).join('');
+}
+
+function renderHistory() {
+  const hid = loggedInUser ? loggedInUser.username : '24bcna46';
+  const mine = feedbackData.filter(f=>f.studentId===hid);
+  document.getElementById('historyTable').innerHTML = mine.map(f=>{
+    const subj = subjects.find(s=>s.id===f.subjId);
+    const t = teachers.find(t=>t.id===subj?.teacher);
+    const grade = f.score >= 3.5 ? '🟢 Excellent' : f.score >= 2.5 ? '🟡 Good' : '🔴 Average';
+    return `<tr>
+      <td><b>${subj?.name||'—'}</b></td>
+      <td><span class="tag tag-${subj?.type}">${subj?.type}</span></td>
+      <td>${t?.name||'—'}</td>
+      <td><b>${f.score}</b>/4.0</td>
+      <td style="color:var(--muted)">${f.date}</td>
+      <td>${grade}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No feedback submitted yet.</td></tr>';
+}
+
+// ══════════════════════ ADMIN ══════════════════════
+function initAdmin() {
+  renderAdminStats();
+  renderFacultyPerf();
+  renderSubjectScores();
+  renderSubjectsTable();
+  renderTeachersTable();
+  renderStudentsTable();
+  renderAllFeedback();
+  renderAdminReviews();
+  populateTeacherSelect();
+}
+
+function showAdminTab(tab) {
+  ['dashboard','subjects','teachers','students','feedback','reviews'].forEach(t=>{
+    document.getElementById('adm-'+t).style.display = t===tab ? '' : 'none';
+  });
+  document.querySelectorAll('#adminPage .nav-item').forEach(n=>{
+    n.classList.toggle('active', n.textContent.trim().toLowerCase().includes(tab));
+  });
+}
+
+function renderAdminStats() {
+  document.getElementById('admFeedbackCount').textContent = feedbackData.length;
+  document.getElementById('admSubjectCount').textContent = subjects.length;
+  document.getElementById('admReviewCount').textContent = reviews.length;
+}
+
+function renderFacultyPerf() {
+  const scores = {};
+  feedbackData.forEach(f=>{
+    const subj = subjects.find(s=>s.id===f.subjId);
+    if (!subj) return;
+    if (!scores[subj.teacher]) scores[subj.teacher] = [];
+    scores[subj.teacher].push(f.score);
+  });
+  document.getElementById('facultyPerfList').innerHTML = teachers.map(t=>{
+    const arr = scores[t.id] || [];
+    const avg = arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1) : '—';
+    const pct = arr.length ? (parseFloat(avg)/4*100) : 0;
+    const color = pct > 75 ? 'var(--green)' : pct > 50 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="rating-row">
+      <span class="rating-label">${t.name}</span>
+      <span class="rating-score" style="color:${color}">${avg}</span>
+      <div class="rating-bar"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${color}"></div></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderSubjectScores() {
+  const scores = {};
+  feedbackData.forEach(f=>{ if (!scores[f.subjId]) scores[f.subjId]=[]; scores[f.subjId].push(f.score); });
+  document.getElementById('subjectScoreList').innerHTML = subjects.map(s=>{
+    const arr = scores[s.id] || [];
+    const avg = arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1) : '—';
+    const pct = arr.length ? (parseFloat(avg)/4*100) : 0;
+    const color = s.type==='lab' ? 'var(--green)' : 'var(--accent)';
+    return `<div class="rating-row">
+      <span class="rating-label">${s.name} <span class="tag tag-${s.type}" style="margin-left:4px">${s.type}</span></span>
+      <span class="rating-score" style="color:${color}">${avg}</span>
+      <div class="rating-bar"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${color}"></div></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderSubjectsTable() {
+  document.getElementById('subjectsTable').innerHTML = subjects.map(s=>{
+    const t = teachers.find(t=>t.id===s.teacher);
+    return `<tr>
+      <td><code style="color:var(--cyan);font-family:'JetBrains Mono',monospace">${s.code}</code></td>
+      <td><b>${s.name}</b></td>
+      <td>${t ? t.name : '—'}</td>
+      <td><span class="tag tag-${s.type}">${s.type}</span></td>
+      <td>${s.sem}</td>
+      <td><button class="btn-sm btn-red" onclick="deleteSubject(${s.id})">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function addSubject() {
+  const name = document.getElementById('newSubjName').value.trim();
+  const code = document.getElementById('newSubjCode').value.trim();
+  const teacherId = parseInt(document.getElementById('newSubjTeacher').value);
+  const type = document.getElementById('newSubjType').value;
+  const sem = parseInt(document.getElementById('newSubjSem').value);
+  if (!name || !code || !teacherId) { showToast('⚠️ Fill all fields.', 'red'); return; }
+  const newId = subjects.length ? Math.max(...subjects.map(s=>s.id))+1 : 1;
+  subjects.push({ id:newId, code, name, teacher:teacherId, type, sem });
+  ['newSubjName','newSubjCode'].forEach(id=>document.getElementById(id).value='');
+  renderSubjectsTable();
+  renderSubjectScores();
+  renderAdminStats();
+  renderSubjectGrid(subjects);
+  renderReviewSubjectSelect();
+  showToast('✅ Subject added!');
+}
+
+function deleteSubject(id) {
+  const idx = subjects.findIndex(s=>s.id===id);
+  if (idx > -1) subjects.splice(idx, 1);
+  renderSubjectsTable();
+  renderAdminStats();
+  showToast('🗑️ Subject removed.');
+}
+
+function populateTeacherSelect() {
+  const sel = document.getElementById('newSubjTeacher');
+  sel.innerHTML = '<option value="">— Select Teacher —</option>' +
+    teachers.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+}
+
+function renderTeachersTable() {
+  document.getElementById('teachersTable').innerHTML = teachers.map(t=>{
+    const subjs = subjects.filter(s=>s.teacher===t.id);
+    const scores = feedbackData.filter(f=>subjs.some(s=>s.id===f.subjId)).map(f=>f.score);
+    const avg = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
+    return `<tr>
+      <td><b>${t.name}</b></td>
+      <td style="color:var(--muted)">${t.dept}</td>
+      <td style="color:var(--muted)">${t.email}</td>
+      <td>${subjs.length}</td>
+      <td><span style="color:var(--green);font-weight:700;font-family:'JetBrains Mono',monospace">${avg}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function addTeacher() {
+  const name = document.getElementById('newTeacherName').value.trim();
+  const dept = document.getElementById('newTeacherDept').value.trim();
+  const email = document.getElementById('newTeacherEmail').value.trim();
+  if (!name || !dept || !email) { showToast('⚠️ Fill all fields.', 'red'); return; }
+  const newId = teachers.length ? Math.max(...teachers.map(t=>t.id))+1 : 1;
+  teachers.push({ id:newId, name, dept, email });
+  ['newTeacherName','newTeacherDept','newTeacherEmail'].forEach(id=>document.getElementById(id).value='');
+  renderTeachersTable();
+  populateTeacherSelect();
+  showToast('✅ Teacher added!');
+}
+
+function renderStudentsTable() {
+  const students = [
+    { id:'24bcna46', name:'Sanjay Jhons',   section:'BCA-A' },
+    { id:'STU02',    name:'Riya Thomas',     section:'BCA-A' },
+    { id:'STU03',    name:'Kiran Menon',     section:'BCA-B' },
+    { id:'STU04',    name:'Anjali Verma',    section:'BCA-A' },
+    { id:'STU05',    name:'Dev Patel',       section:'BCA-B' },
+  ];
+  document.getElementById('studentsTable').innerHTML = students.map(s=>{
+    const done = feedbackData.filter(f=>f.studentId===s.id).length;
+    const pending = subjects.length - done;
+    const revs = reviews.filter(r=>r.studentId===s.id).length;
+    return `<tr>
+      <td><code style="color:var(--cyan);font-family:'JetBrains Mono',monospace">${s.id}</code></td>
+      <td><b>${s.name}</b></td>
+      <td>${s.section}</td>
+      <td><span style="color:var(--green)">${done}</span></td>
+      <td><span style="color:${pending>0?'var(--yellow)':'var(--green)'}">${pending}</span></td>
+      <td>${revs}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAllFeedback() {
+  document.getElementById('allFeedbackTable').innerHTML = feedbackData.map(f=>{
+    const subj = subjects.find(s=>s.id===f.subjId);
+    const t = teachers.find(t=>t.id===subj?.teacher);
+    return `<tr>
+      <td><code style="color:var(--cyan);font-size:12px">${f.studentId}</code></td>
+      <td>${subj?.name||'—'}</td>
+      <td><span class="tag tag-${subj?.type}">${subj?.type||'—'}</span></td>
+      <td>${t?.name||'—'}</td>
+      <td><b>${f.score}</b>/4.0</td>
+      <td style="color:var(--muted)">${f.date}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAdminReviews() {
+  document.getElementById('adminReviewsList').innerHTML = reviews.length === 0
+    ? '<p style="color:var(--muted)">No reviews yet.</p>'
+    : reviews.map(r=>{
+        const subj = subjects.find(s=>s.id===r.subjId);
+        return `<div class="review-card">
+          <div class="review-card-header">
+            <span class="review-author">${r.studentId} → ${subj?.name||'Unknown'} <span class="tag tag-${subj?.type}">${subj?.type}</span></span>
+            <span class="review-date">${r.date} · ${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>
+          </div>
+          <div class="review-text">${r.text}</div>
+        </div>`;
+      }).join('');
+}
+
+// ══════════════════════ UTILS ══════════════════════
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type==='red' ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
